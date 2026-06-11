@@ -1,0 +1,100 @@
+# Sample values.yaml to get started. kube-prometheus-stack is is feature-rich, most configurations are not present in this example 
+# https://github.com/prometheus-community/helm-charts/blob/main/charts/kube-prometheus-stack/values.yaml
+
+alertmanager:
+  enabled: false
+nodeExporter:
+  enabled: false
+kubernetesServiceMonitors:
+  enabled: false
+defaultRules:
+  create: false
+
+prometheus:
+  affintiy: {}
+  nodeSelector: {}
+  tolerations: []
+  ingress:
+    enabled: false
+    annotations: {}
+    labels: {}
+    hosts: []
+    path: /
+    tls: []
+
+prometheus-node-exporter:
+  admissionWebhooks:
+      deployment:
+          affintiy: {}
+          nodeSelector: {}
+          tolerations: []
+
+prometheusOperator:
+  affntiy: {}
+  nodeSelector: {}
+  tolerations: []
+
+grafana:
+  enabled: true
+  defaultDashboardsEnabled: false
+  adminPassword: admin
+  persistence:
+    type: pvc
+    enabled: false
+    storageClassName: default
+    existingClaim:
+    # accessModes:
+    #   - ReadWriteOnce
+    # size: 10Gi
+    # # annotations: {}
+    # finalizers:
+    #   - kubernetes.io/pvc-protection
+    # # selectorLabels: {}
+    # # subPath: ""
+    # # extraPvcLabels: {}
+  ingress:
+    enabled: false
+    annotations: {}
+    labels: {}
+    hosts: []
+    path: /
+    tls: []
+  grafana.ini:
+    smtp:
+      enabled: false
+      host: smtp.localhost:25
+      existingSecret: ""
+      from_address: grafana@localhost
+      password: ""
+      user: admin@localhost
+      skip_verify: true
+  affintiy: {}
+  nodeSelector: {}
+  tolerations: []
+  
+  plugins:
+    - trino-datasource
+    
+  additionalDataSources:
+  - name: Starburst Insights
+    uid: starburst-postgres
+    type: postgres
+    url: <postgres_hostname>:5432
+    database: <database>
+    username: <username>
+    secureJsonData:
+      password: <password>
+    jsonData:
+      sslmode: allow
+    editable: true
+  - name: Starburst Enterprise
+    uid: starburst-enterprise
+    type: trino-datasource
+    url: https://<coordinator-host_name>:8443
+    basicAuth: true
+    basicAuthUser: <username>
+    secureJsonData:
+      basicAuthPassword: <password>
+    jsonData:
+      tlsSkipVerify : true
+    editable: true

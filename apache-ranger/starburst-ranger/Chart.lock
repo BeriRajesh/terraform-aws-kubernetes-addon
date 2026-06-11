@@ -1,0 +1,6 @@
+dependencies:
+- name: starburst-charts-common
+  repository: file://../../starburst-charts-common/helm
+  version: 443.6.0
+digest: sha256:b1c6165be2eec3d7d8aa1e62425384cf98be70cec3cb3524e6577f369eee69cc
+generated: "2024-07-10T10:53:45.960067123Z"

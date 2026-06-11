@@ -1,0 +1,455 @@
+image:
+  repository: "709825985650.dkr.ecr.us-east-1.amazonaws.com/starburst/starburst-enterprise-paygo"
+  tag: "443-e.12.aws.192"
+  pullPolicy: "IfNotPresent"
+initImage:
+  repository: "709825985650.dkr.ecr.us-east-1.amazonaws.com/starburst/starburst-enterprise-init-paygo"
+  tag: "1.5.14.aws.192"
+  pullPolicy: "IfNotPresent"
+## registryCredentials set access to container images
+registryCredentials:
+  enabled: false
+  # Replace this with Docker Registry that you use
+  registry:
+  username:
+  password:
+imagePullSecrets:
+ - name: ${image_pull_secrets}
+sharedSecret: ${shared_secret}
+environment: ${starburst_environment_name}
+internalTls: false
+hostAliases:
+securityContext: {}
+expose:
+  # one of: nodePort, clusterIp, loadBalancer, ingress
+  type: "ingress"
+  clusterIp:
+    name: "starburst"
+    ports:
+      http:
+        port: 8080
+      https:
+        port: 8443
+  nodePort:
+    name: "starburst"
+    ports:
+      http:
+        port: 8080
+        nodePort: 30080
+      https:
+        port: 8443
+        nodePort: 30443
+    extraLabels: {}
+  loadBalancer:
+    name: "starburst"
+    IP: ""
+    ports:
+      http:
+        port: 8080
+      https:
+        port: 8443
+    annotations: {}
+    sourceRanges: []
+  ingress:
+    ingressName: "coordinator-ingress"
+    serviceName: "starburst"
+    servicePort: 8443
+    ingressClassName:
+    tls:
+      enabled: false
+      secretName: ${tls_key_store }
+    host: ${starburst_host_name}
+    path: "/"
+    pathType: "Prefix"
+    annotations:
+      kubernetes.io/ingress.class: "alb"
+      alb.ingress.kubernetes.io/scheme: internal
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+      alb.ingress.kubernetes.io/backend-protocol: HTTPS
+      alb.ingress.kubernetes.io/healthcheck-port: traffic-port
+      alb.ingress.kubernetes.io/healthcheck-path: /ui/insights/login
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+      alb.ingress.kubernetes.io/ssl-redirect: '443'
+      alb.ingress.kubernetes.io/healthcheck-interval-seconds: '35'
+      alb.ingress.kubernetes.io/actions.ssl-redirect: '{"Type": "redirect", "RedirectConfig": { "Protocol": "HTTPS", "Port": "443", "StatusCode": "HTTP_301"}}'
+      alb.ingress.kubernetes.io/healthcheck-timeout-seconds: '30'
+      alb.ingress.kubernetes.io/certificate-arn: ${alb_ssl_cert_arn}
+      alb.ingress.kubernetes.io/subnets: ${alb_subnets}
+      alb.ingress.kubernetes.io/success-codes: '200-499'
+      alb.ingress.kubernetes.io/security-groups: ${alb_security_groups}
+      alb.ingress.kubernetes.io/healthy-threshold-count: '2'
+      alb.ingress.kubernetes.io/unhealthy-threshold-count: '10'
+      alb.ingress.kubernetes.io/load-balancer-name: ${alb_name}
+
+internal:
+  ports:
+    http:
+      port: 8080
+    https:
+      port: 8443
+coordinator:
+  etcFiles:
+    jvm.config: |
+      -server
+      -XX:G1HeapRegionSize=32M
+      -XX:+ExplicitGCInvokesConcurrent
+      -XX:+HeapDumpOnOutOfMemoryError
+      -XX:-OmitStackTraceInFastThrow
+      -XX:ReservedCodeCacheSize=512M
+      -XX:PerMethodRecompilationCutoff=10000
+      -XX:PerBytecodeRecompilationCutoff=10000
+      -Djdk.attach.allowAttachSelf=true
+      -Djdk.nio.maxCachedBufferSize=2000000
+      -Dfile.encoding=UTF-8
+      --add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+      --add-opens=java.base/java.nio=ALL-UNNAMED
+      --add-opens=java.base/java.lang=ALL-UNNAMED
+      --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+      -XX:+UseG1GC
+      -agentpath:/usr/lib/starburst/bin/libjvmkill.so
+      -XX:+UnlockDiagnosticVMOptions
+      -XX:+UseAESCTRIntrinsics
+      -XX:GCLockerRetryAllocationCount=100
+    properties:
+      resource-groups.properties: |
+        resource-groups.configuration-manager=db
+        resource-groups.config-db-url=${starburst_resource_group_db_url}
+        resource-groups.config-db-user=${starburst_service_db_user}
+        resource-groups.config-db-password=${starburst_service_db_user_password}
+      cache.properties: |
+        service-database.user=${starburst_service_db_user}
+        service-database.password=${starburst_service_db_user_password}
+        service-database.jdbc-url=${starburst_service_db_url}
+        starburst.user=${starburst_service_user}
+        # starburst.password=${starburst_service_user_password}
+        starburst.jdbc-url=jdbc:trino://coordinator:8080
+        # starburst.jdbc-url=jdbc:trino://coordinator:8443?SSL=true
+
+        rules.file= secretRef:cache-rules:cache-rules.json
+        rules.refresh-period=6h
+        refresh-initial-delay=1m
+        refresh-interval=24h
+        # type-mapping = CAST_TIMESTAMPS_TO_MICROSECONDS
+        type-mapping = file
+        type-mapping.file = secretRef:type-mapping:type-mapping.json
+      config.properties: |
+        coordinator=true
+        node-scheduler.include-coordinator=false
+        http-server.http.port=8080
+        discovery.uri=http://localhost:8080
+      node.properties: |
+        node.environment={{ include "starburst.environment" . }}
+        node.data-dir=/data/starburst
+        plugin.dir=/usr/lib/starburst/plugin
+        node.server-log-file=/var/log/starburst/server.log
+        node.launcher-log-file=/var/log/starburst/launcher.log
+      log.properties: |
+        # Enable verbose logging from Starburst Enterprise
+        io.trino=DEBUG
+        #com.starburstdata.presto=DEBUG
+      exchange-manager.properties: |
+        exchange-manager.name=filesystem
+        exchange.base-directories=${starburst_fte_s3_path}
+        exchange.s3.region=${starburst_fte_s3_region}
+        exchange.s3.endpoint=https://s3.${starburst_fte_s3_region}.amazonaws.com
+    other: {}
+  resources:
+    requests:
+      memory: ${starburst_coordinator_requests_memory}
+      cpu: ${starburst_coordinator_requests_cpu}
+    limits:
+      memory: ${starburst_coordinator_limits_memory}
+      cpu: ${starburst_coordinator_limits_cpu}
+  nodeMemoryHeadroom: ${starburst_nodememoryheadroom}
+  heapSizePercentage: 90
+  heapHeadroomPercentage: 30
+  additionalProperties: |
+    insights.persistence-enabled=true
+    insights.metrics-persistence-enabled=true
+    insights.jdbc.url=${starburst_insights_jdbc_url}
+    insights.jdbc.user=${starburst_insights_jdbc_user}
+    insights.jdbc.password= ${starburst_insights_jdbc_user_password}
+    insights.data-retention.max-age=180d
+    # insights.authorized-users=${starburst_service_user}
+    starburst.managed-statistics.enabled=true
+
+    # To Enable Pystarburst
+    starburst.dataframe-api-enabled=true
+
+    # The following is for Data Products
+    starburst.data-product.enabled=true
+    data-product.starburst-jdbc-url=jdbc:trino://${starburst_host_name}:443?SSL=true
+    # data-product.starburst-jdbc-url=jdbc:trino://coordinator:8080
+    data-product.starburst-user=${starburst_data_product_user}
+    data-product.starburst-password=${starburst_data_product_password}
+
+    # The following is for Built-in Access control
+    starburst.access-control.enabled=true
+    starburst.access-control.authorized-users=${starburst_service_user}
+    starburst.access-control.authorized-groups=${starburst_acl_authorized_groups}
+    starburst.access-control.audit.enabled=true
+    starburst.access-control.audit.access-log.enabled=true
+    starburst.access-control.audit.access-log.queue-size=100000
+
+    http-server.https.keystore.path=/mnt/ssl/cacerts
+    http-server.http.enabled=true
+    http-server.http.port=8080
+    web-ui.enabled=true
+    http-server.https.port=8443
+    http-server.https.enabled=true
+    http-server.process-forwarded=true
+    
+    http-server.authentication.type=oauth2,PASSWORD
+    web-ui.token-copy.enabled=true
+    web-ui.authentication.type=oauth2
+
+    http-server.authentication.oauth2.issuer=${starburst_oauth2_okta_issuer}
+    http-server.authentication.oauth2.client-id=${starburst_oauth2_okta_client_id}
+    http-server.authentication.oauth2.client-secret=${starburst_oauth2_okta_client_secret}
+    http-server.authentication.oauth2.public-client-id=${starburst_oauth2_okta_public_client_id}
+    
+    http-server.authentication.oauth2.principal-field=sub
+    http-server.authentication.oauth2.oidc.use-userinfo-endpoint=false
+    http-server.authentication.oauth2.additional-audiences=service
+    http-server.authentication.allow-insecure-over-http=true
+    deprecated.http-server.authentication.oauth2.groups-field=groups
+    # http-server.authentication.oauth2.groups-field=groups
+
+    retry-policy=${starburst_fte_retry_policy}
+    query.max-hash-partition-count=50
+    query.low-memory-killer.delay=0s
+    exchange.compression-enabled=true
+    scale-writers=true
+    task.concurrency=8
+    fault-tolerant-execution-task-memory=5GB
+    query.remote-task.max-error-duration=1m
+    query.max-length=1000000000
+  envFrom: []
+  deploymentAnnotations: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: ${starburst_node_affinity_key}
+            operator: In
+            values:
+            - ${starburst_node_affinity_coordinator_value}
+  tolerations: []
+  priorityClassName:
+  securityContext: {}
+  sidecars: []
+  initContainers: []
+  additionalExposedPorts: {}
+  additionalVolumes: []
+worker:
+  etcFiles:
+    jvm.config: |
+      -server
+      -XX:G1HeapRegionSize=32M
+      -XX:+ExplicitGCInvokesConcurrent
+      -XX:+HeapDumpOnOutOfMemoryError
+      -XX:-OmitStackTraceInFastThrow
+      -XX:ReservedCodeCacheSize=512M
+      -XX:PerMethodRecompilationCutoff=10000
+      -XX:PerBytecodeRecompilationCutoff=10000
+      -Djdk.attach.allowAttachSelf=true
+      -Djdk.nio.maxCachedBufferSize=2000000
+      -Dfile.encoding=UTF-8
+      --add-opens=java.base/sun.nio.ch=ALL-UNNAMED
+      --add-opens=java.base/java.nio=ALL-UNNAMED
+      --add-opens=java.base/java.lang=ALL-UNNAMED
+      --add-opens=java.security.jgss/sun.security.krb5=ALL-UNNAMED
+      -XX:+UseG1GC
+      -agentpath:/usr/lib/starburst/bin/libjvmkill.so
+      -XX:+UnlockDiagnosticVMOptions
+      -XX:+UseAESCTRIntrinsics
+      -XX:GCLockerRetryAllocationCount=100
+    properties:
+      config.properties: |
+        coordinator=false
+        http-server.http.port=8080
+        discovery.uri=http://coordinator:8080
+      node.properties: |
+        node.environment={{ include "starburst.environment" . }}
+        node.data-dir=/data/starburst
+        plugin.dir=/usr/lib/starburst/plugin
+        node.server-log-file=/var/log/starburst/server.log
+        node.launcher-log-file=/var/log/starburst/launcher.log
+      log.properties: |
+        # Enable verbose logging from Starburst Enterprise
+        #io.trino=DEBUG
+        #com.starburstdata.presto=DEBUG
+      exchange-manager.properties: |
+        exchange-manager.name=filesystem
+        exchange.base-directories=${starburst_fte_s3_path}
+        exchange.s3.region=${starburst_fte_s3_region}
+        exchange.s3.endpoint=https://s3.${starburst_fte_s3_region}.amazonaws.com
+    other: {}
+  replicas: ${worker_autoscaling_min_replicas}
+  autoscaling:
+    enabled: ${worker_autoscaling_enable}
+    minReplicas: ${worker_autoscaling_min_replicas}
+    maxReplicas: ${worker_autoscaling_max_replicas}
+    targetCPUUtilizationPercentage: 80
+  kedaScaler:
+    enabled: ${keda_scaler_enable}
+    port: 8021
+    portName: grpc
+    image:
+      repository: "709825985650.dkr.ecr.us-east-1.amazonaws.com/starburst/keda-trino-scaler-paygo"
+      tag: "0.1.17.aws.192"
+      pullPolicy: "IfNotPresent"
+    scaledObjectSpec:
+      scaleTargetRef:
+        name: worker
+      pollingInterval: 30
+      cooldownPeriod: 600
+      idleReplicaCount: ${worker_autoscaling_idle_replicas}
+      minReplicaCount: ${worker_autoscaling_min_replicas}
+      maxReplicaCount: ${worker_autoscaling_max_replicas}
+      triggers:
+        - metadata:
+            scaleMethod: "query_queue"
+            numberOfQueriesPerWorker: "${worker_autoscaling_queued_queries_per_worker}"
+            scaleInToIdleReplicaCountIfNoQueuedQueriesLeft: "true"
+          type: external
+      advanced: {}
+  deploymentTerminationGracePeriodSeconds: 300 # 5 minutes
+  starburstWorkerShutdownGracePeriodSeconds: 120 # 2 minutes
+  resources:
+    requests:
+      memory: ${starburst_worker_requests_memory}
+      cpu: ${starburst_worker_requests_cpu}
+    limits:
+      memory: ${starburst_worker_limits_memory}
+      cpu: ${starburst_worker_limits_cpu}
+
+  nodeMemoryHeadroom: ${starburst_nodememoryheadroom}
+  heapSizePercentage: 90
+  heapHeadroomPercentage: 30
+  additionalProperties: |
+    retry-policy=${starburst_fte_retry_policy}
+    query.max-hash-partition-count=50
+    query.low-memory-killer.delay=0s
+    exchange.compression-enabled=true
+    scale-writers=true
+    task.concurrency=8
+    fault-tolerant-execution-task-memory=5GB
+    query.remote-task.max-error-duration=1m
+    query.max-length=1000000000
+    
+  envFrom: []
+  deploymentAnnotations: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: ${starburst_node_affinity_key}
+            operator: In
+            values:
+            - ${starburst_node_affinity_worker_value}
+  tolerations: []
+  priorityClassName:
+  securityContext: {}
+  sidecars: []
+  initContainers: []
+  additionalExposedPorts: {}
+  additionalVolumes: []
+starburstEnterpriseInit:
+  securityContext: {}
+externalSecrets:
+  enabled: false
+  type: eso
+  secretPrefix: external0
+  eso:
+    refreshInterval: 1m
+    secretStoreRef: # https://external-secrets.io/main/api/spec/#external-secrets.io/v1beta1.SecretStoreRef
+userDatabase:
+  enabled: true
+  users:
+    - username: ${starburst_service_user}
+      password: ${starburst_service_user_password}
+    - username: ${starburst_data_product_user}
+      password: ${starburst_data_product_password}
+    ${starburst_addon_service_users}
+initFile: ""
+extraArguments: []
+
+extraSecret:
+  name: ""
+  file: ""
+startupProbe:
+readinessProbe:
+livenessProbe:
+warpSpeed:
+  enabled: false
+  autoConfigure: false
+  additionalHeapSizePercentage: 15
+  fileSystem:
+    localStorageMountPath: /opt/data
+  image:
+    repository: "709825985650.dkr.ecr.us-east-1.amazonaws.com/starburst/starburst-warpspeed-init-paygo"
+    tag: "1.0.16.aws.192"
+    pullPolicy: "IfNotPresent"
+query:
+  maxConcurrentQueries: ${worker_autoscaling_queued_queries_per_worker}
+spilling:
+  enabled: false
+  volume:
+    emptyDir: {}
+cache:
+  enabled: false
+  diskUsagePercentage: 80
+  ttl: "7d"
+  volume:
+    emptyDir: {}
+catalogs: ${starburst_addon_catalogs}
+additionalVolumes: 
+  - path: /mnt/ssl
+    volume:
+      secret:
+        secretName: ${tls_key_store}
+usageMetrics:
+  enabled: false
+  usageClient:
+    initialDelay: "1m"
+    interval: "1m"
+prometheus:
+  enabled: true
+  agent:
+    version: "0.20.0"
+    port: 8081
+    config: "/etc/starburst/telemetry/prometheus.yaml"
+  rules:
+    - pattern: trino.execution<name=QueryManager><>(running_queries|queued_queries)
+      name: $1
+      attrNameSnakeCase: true
+      type: GAUGE
+    - pattern: 'trino.execution<name=QueryManager><>FailedQueries\.TotalCount'
+      name: 'failed_queries'
+      type: COUNTER
+# licenseManager:
+#   image:
+#     repository: "harbor.starburstdata.net/starburstdata/license-manager"
+#     tag: "0.0.2"
+#     pullPolicy: "IfNotPresent"
+#   url: "https://license-api.dogfood.eng.starburstdata.net/test/license/checkout"
+#   cronjob:
+#     nodeSelector: {}
+#     affinity: {}
+#     tolerations: []
+#     priorityClassName:
+#     securityContext: {}
+commonLabels: {}
+serviceAccountName: ${starburst_sa_name}
+starburstPlatformLicense: "starburstdata"
+awsSepLicenseVerifier:
+  enabled: ${aws_license_verifier_enable}
+  tag: 435.3.0.aws.135

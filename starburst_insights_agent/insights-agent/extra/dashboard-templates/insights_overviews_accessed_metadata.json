@@ -1,0 +1,6162 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 9,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisSoftMin": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed-queries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "light-red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "all-queries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 63,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "auto",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(query_count), 0) as \"all-queries\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(query_state_failure_count), 0) as \"failed-queries\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Query Counts by Month",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 66,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed-queries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "light-red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "all-queries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 64,
+      "interval": "1d",
+      "maxDataPoints": 1000,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(query_count), 0) as \"all-queries\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(query_state_failure_count), 0) as \"failed-queries\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Query Counts",
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMin": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wall-time"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vcpu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "semi-dark-purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "id": 57,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 300
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(cpu_time_ms), 0) as \"vcpu\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(wall_time_ms), 0) as \"wall-time\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month;",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "CPU and Wall Time by Month",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Total CPU and Wall Time by Day.\n\nThe wall time represents the total amount of time spent executing queries in a given day. Wheras VCPU time is the total amount of time a CPU was busy across the entire cluster.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 66,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "all-queries"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "vcpu"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "semi-dark-purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "wall-time"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "super-light-purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "id": 65,
+      "interval": "1d",
+      "maxDataPoints": 1000,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.cpu_time_ms), 0)::bigint as  \"vcpu\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        },
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.wall_time_ms), 0)::bigint as  \"wall-time\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "B",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Query CPU and Wall Time",
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMin": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "__systemRef": "hideSeriesFrom",
+            "matcher": {
+              "id": "byNames",
+              "options": {
+                "mode": "exclude",
+                "names": [
+                  "avg-memory"
+                ],
+                "prefix": "All except:",
+                "readOnly": true
+              }
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": true
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg-memory"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "id": 58,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 300
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.cumulative_memory), 0)::bigint / greatest(sum(uca.execution_time), 1)::bigint as \"avg-memory\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Average Memory Reservation By Month",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Total CPU and Wall Time by Day.\n\nThe wall time represents the total amount of time spent executing queries in a given day. Wheras VCPU time is the total amount of time a CPU was busy across the entire cluster.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 66,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "avg-memory"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "yellow",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "id": 66,
+      "interval": "1d",
+      "maxDataPoints": 1000,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.cumulative_memory), 0)::bigint / greatest(sum(uca.execution_time), 1)::bigint as \"avg-memory\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Average Memory Reservation",
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "left",
+            "axisSoftMin": 0,
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "queried-data"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "id": 61,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "orientation": "vertical",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 300
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.total_bytes), 0)::bigint \"queried-data\",\n     m.month AS \"time\"\nFROM  (\n   SELECT generate_series(date_trunc('month', '${__to:date}'::date) - interval '12' month, date_trunc('month', '${__to:date}'::date), '1 month')::date\n   ) m(month)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('month', uca.event_time)::date = m.month\nGROUP  BY m.month\nORDER  BY m.month;",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Total Data Queried By Month",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Total CPU and Wall Time by Day.\n\nThe wall time represents the total amount of time spent executing queries in a given day. Wheras VCPU time is the total amount of time a CPU was busy across the entire cluster.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 66,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "smooth",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "queried-data"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "id": 67,
+      "interval": "1d",
+      "maxDataPoints": 1000,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "hide": false,
+          "metricColumn": "none",
+          "rawQuery": true,
+          "rawSql": "SELECT \n     coalesce(sum(uca.total_bytes), 0)::bigint \"queried-data\",\n     d.day AS \"time\"\nFROM  (\n   SELECT generate_series('${__from:date}'::date, '${__to:date}'::date, '1 day')::date\n   ) d(day)\n-- left join against our series will fill missing values with 0\nLEFT JOIN metrics.user_complete_agg uca ON date_trunc('day', uca.event_time)::date = d.day\nGROUP  BY d.day\nORDER  BY d.day",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "completed_queries",
+          "timeColumn": "create_time",
+          "timeColumnType": "timestamp",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Total Data Queried",
+      "transformations": [],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Shown are the users that reserved the greatest processor seconds of cluster capacity for a given time-period.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 0,
+        "y": 32
+      },
+      "id": 49,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "-- Calculate a bunch of time periods in a single query.\nWITH value_15min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_30min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 hour') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_2h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '2 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_12h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '12 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1day AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 day') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1week AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 week') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1month AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cpu_time_ms) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 month') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), time_periods AS (\n  SELECT 1 AS sort, concat(key, '   ( 15 min ) ') AS label, \"time\", key, value from value_15min\n  UNION ALL\n  SELECT 2 AS sort, concat(key, ' ( 30 min ) ') AS label, \"time\", key, value from value_30min\n  UNION ALL\n  SELECT 3 AS sort, concat(key, ' ( 1 hour ) ') AS label, \"time\", key, value from value_1h\n  UNION ALL\n  SELECT 4 AS sort, concat(key, ' ( 2 hours ) ') AS label, \"time\", key, value from value_2h\n  UNION ALL\n  SELECT 5 AS sort, concat(key, ' ( 12 hours ) ') AS label, \"time\", key, value from value_12h\n  UNION ALL\n  SELECT 6 AS sort, concat(key, ' ( 1 day ) ') AS label, \"time\", key, value from value_1day\n  UNION ALL\n  SELECT 7 AS sort, concat(key, ' ( 1 week ) ') AS label, \"time\", key, value from value_1week\n  UNION ALL\n  SELECT 8 AS sort, concat(key, ' ( 1 month ) ') AS label, \"time\", key, value from value_1month\n) \nSELECT sort, label, \"time\", value FROM time_periods\nORDER BY sort ASC\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Biggest CPU Reservers",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": false,
+                "field": "sort"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "sort",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "label",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Shown are the users that reserved the greatest byte-seconds of cluster memory for a given time-period.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 8,
+        "y": 32
+      },
+      "id": 48,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "-- Calculate a bunch of time periods in a single query.\nWITH value_15min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_30min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 hour') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_2h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '2 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_12h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '12 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1day AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 day') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1week AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 week') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1month AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(cumulative_memory) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 month') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), time_periods AS (\n  SELECT 1 AS sort, concat(key, '   ( 15 min ) ') AS label, \"time\", key, value from value_15min\n  UNION ALL\n  SELECT 2 AS sort, concat(key, ' ( 30 min ) ') AS label, \"time\", key, value from value_30min\n  UNION ALL\n  SELECT 3 AS sort, concat(key, ' ( 1 hour ) ') AS label, \"time\", key, value from value_1h\n  UNION ALL\n  SELECT 4 AS sort, concat(key, ' ( 2 hours ) ') AS label, \"time\", key, value from value_2h\n  UNION ALL\n  SELECT 5 AS sort, concat(key, ' ( 12 hours ) ') AS label, \"time\", key, value from value_12h\n  UNION ALL\n  SELECT 6 AS sort, concat(key, ' ( 1 day ) ') AS label, \"time\", key, value from value_1day\n  UNION ALL\n  SELECT 7 AS sort, concat(key, ' ( 1 week ) ') AS label, \"time\", key, value from value_1week\n  UNION ALL\n  SELECT 8 AS sort, concat(key, ' ( 1 month ) ') AS label, \"time\", key, value from value_1month\n) \nSELECT sort, label, \"time\", value FROM time_periods\nORDER BY sort ASC\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Biggest Memory Reservers",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": false,
+                "field": "sort"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "sort",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "label",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Shown are the user that submitted the greatest number of queries for a given time-period.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "percentage",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 32
+      },
+      "id": 47,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "-- Calculate a bunch of time periods in a single query.\nWITH value_15min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_30min AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '15 minutes') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 hour') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_2h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '2 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_12h AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '12 hours') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1day AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 day') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1week AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 week') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), value_1month AS (\n  SELECT\n    '${__to:date}'::timestamptz as \"time\",\n    usr AS key,\n    sum(query_count) as value\n  FROM metrics.user_complete_agg\n  WHERE\n    event_time BETWEEN ('${__to:date}'::timestamptz - interval '1 month') AND '${__to:date}'::timestamptz\n  GROUP BY \"usr\"\n  ORDER BY value DESC\n  LIMIT 1\n), time_periods AS (\n  SELECT 1 AS sort, concat(key, '   ( 15 min ) ') AS label, \"time\", key, value from value_15min\n  UNION ALL\n  SELECT 2 AS sort, concat(key, ' ( 30 min ) ') AS label, \"time\", key, value from value_30min\n  UNION ALL\n  SELECT 3 AS sort, concat(key, ' ( 1 hour ) ') AS label, \"time\", key, value from value_1h\n  UNION ALL\n  SELECT 4 AS sort, concat(key, ' ( 2 hours ) ') AS label, \"time\", key, value from value_2h\n  UNION ALL\n  SELECT 5 AS sort, concat(key, ' ( 12 hours ) ') AS label, \"time\", key, value from value_12h\n  UNION ALL\n  SELECT 6 AS sort, concat(key, ' ( 1 day ) ') AS label, \"time\", key, value from value_1day\n  UNION ALL\n  SELECT 7 AS sort, concat(key, ' ( 1 week ) ') AS label, \"time\", key, value from value_1week\n  UNION ALL\n  SELECT 8 AS sort, concat(key, ' ( 1 month ) ') AS label, \"time\", key, value from value_1month\n) \nSELECT sort, label, \"time\", value FROM time_periods\nORDER BY sort ASC\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Biggest Query Submitters",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": false,
+                "field": "sort"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "sort",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "label",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 41
+      },
+      "id": 19,
+      "panels": [],
+      "title": "User Detail",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Per user average memory reservation for all queries active over the dashboards time range.\n\nCalculated from \"cumulative_memory\" - which is a Integral of memory reservation with respect to time, giving units of memory x time. Dividing this figure by the execution time approximates the average memory reservation during query execution.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 42
+      },
+      "id": 3,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "last"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "-- Generates a SINGLE value of results\nSELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr AS usr,\n  (sum(cumulative_memory) / sum(execution_time)) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\n-- it's very important we sort desc to get the top N values.\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Average Memory Reservation",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Maximum amount of memory directly tied to query resources - the values shown are maximums for the active dashboard time period per user.\n\nThis graph responds to the TopN input",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 42
+      },
+      "id": 9,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr AS usr,\n  max(peak_user_memory_bytes) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "peak_user_memory_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "max"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Peak Memory",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": " Total accumulated CPU time across threads and workers - the values shown are cumulative for the active dashboard time period per user.\n\nThis graph responds to the TopN input",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 42
+      },
+      "id": 13,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr,\n  sum(cpu_time_ms) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cpu_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative CPU Time",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Elapsed time for query pressing as measured by a wall clock - the values shown are cumulative for the active dashboard time period per user.\n\nThis graph responds to the TopN input",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 42
+      },
+      "id": 15,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr,\n  sum(wall_time_ms) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "wall_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "wall_time"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Wall Time",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Number of bytes of data exchanged between nodes during query execution - the values shown are cumulative for the active dashboard time period per user.\n\nThis graph responds to the TopN input",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 42
+      },
+      "id": 14,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr,\n  sum(internal_network_bytes) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Network",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Time spent waiting for sufficient resources on the cluster before query execution - the values shown are cumulative wait times for the active dashboard time period per user.\n\nThis graph responds to the TopN input",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 42
+      },
+      "id": 26,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  usr,\n  sum(resource_waiting_time) AS metric\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY \"usr\"\nORDER BY metric DESC\nLIMIT ${topn:raw}\n\n\n\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "resource_waiting_time"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "resource_wait"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Resource Wait",
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "metric"
+              }
+            ]
+          }
+        },
+        {
+          "id": "rowsToFields",
+          "options": {
+            "mappings": [
+              {
+                "fieldName": "time",
+                "handlerKey": "__ignore"
+              },
+              {
+                "fieldName": "usr",
+                "handlerKey": "field.name"
+              },
+              {
+                "fieldName": "metric",
+                "handlerKey": "field.value"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "Historical memory consumption across the cluster",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 48
+      },
+      "id": 8,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  cumulative_memory AS \"bytes\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Historical Memory",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 48
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  peak_user_memory_bytes AS \"bytes\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "peak_user_memory_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Peak Memory",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 48
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  cpu_time_ms\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cpu_time_ms"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative CPU Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 48
+      },
+      "id": 7,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  wall_time_ms AS \"wall_time\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "wall_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "wall_time"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Wall Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 48
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  internal_network_bytes AS \"bytes\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Network",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 48
+      },
+      "id": 27,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  resource_waiting_time AS \"resource_wait\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "resource_waiting_time"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "resource_wait"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Resource Wait",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            }
+          },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 54
+      },
+      "id": 21,
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "pieType": "pie",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "table",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            }
+          ],
+          "metricColumn": "none",
+          "rawQuery": false,
+          "rawSql": "SELECT\n sum(query_type_analyze_count) AS \"analyze\",\n  sum(query_type_data_definition_count) AS \"data_definition\",\n  sum(query_type_delete_count) AS \"delete\",\n  sum(query_type_describe_count) AS \"describe\",\n  sum(query_type_explain_count) AS \"explain\",\n  sum(query_type_insert_count) AS \"insert\",\n  sum(query_type_select_count) AS \"select\",\n  sum(query_type_update_count) AS \"update\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "query_type_analyze_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "analyze"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_data_definition_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "data_definition"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_delete_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "delete"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_describe_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "describe"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_explain_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "explain"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_insert_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "insert"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_select_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "select"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_update_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "update"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Query Types",
+      "type": "piechart"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 54
+      },
+      "id": 20,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  usr AS metric,\n  sum(queued_time_ms) AS \"bytes\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1, usr,2\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "queued_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Queue Time",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 54
+      },
+      "id": 22,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  usr AS metric,\n  sum(query_state_failure_count) AS \"failures\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1, usr,2\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "query_state_failure_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "failures"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Query Failures",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 54
+      },
+      "id": 30,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  usr AS metric,\n  sum(written_rows) AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1, usr,2\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "written_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Written Rows",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 54
+      },
+      "id": 28,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  usr AS metric,\n  sum(physical_input_rows) AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1, usr,2\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "physical_input_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Input Rows",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 54
+      },
+      "id": 16,
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "usr"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  usr AS metric,\n  sum(written_rows) AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1, usr,2\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "written_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Output Rows",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 60
+      },
+      "id": 25,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            }
+          ],
+          "metricColumn": "none",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  $__timeGroupAlias(event_time,$__interval),\n  sum(query_type_analyze_count) AS \"analyze\",\n  sum(query_type_data_definition_count) AS \"data_definition\",\n  sum(query_type_delete_count) AS \"delete\",\n  sum(query_type_describe_count) AS \"describe\",\n  sum(query_type_explain_count) AS \"explain\",\n  sum(query_type_insert_count) AS \"insert\",\n  sum(query_type_select_count) AS \"select\",\n  sum(query_type_update_count) AS \"update\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 1\nORDER BY 1",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "query_type_analyze_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "analyze"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_data_definition_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "data_definition"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_delete_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "delete"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_describe_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "describe"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_explain_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "explain"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_insert_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "insert"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_select_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "select"
+                ],
+                "type": "alias"
+              }
+            ],
+            [
+              {
+                "params": [
+                  "query_type_update_count"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "update"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Query Types",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 60
+      },
+      "id": 23,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  queued_time_ms\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "queued_time_ms"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Queue Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 60
+      },
+      "id": 24,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  query_state_failure_count\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "query_state_failure_count"
+                ],
+                "type": "column"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Queue Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 60
+      },
+      "id": 31,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  written_rows AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "written_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Written Rows",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 60
+      },
+      "id": 29,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  physical_input_rows AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "physical_input_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Cumulative Input Rows",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 60
+      },
+      "id": 17,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "8.5.10",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [],
+          "metricColumn": "usr",
+          "rawQuery": false,
+          "rawSql": "SELECT\n  event_time AS \"time\",\n  usr AS metric,\n  written_rows AS \"rows\"\nFROM metrics.user_complete_agg\nWHERE\n  $__timeFilter(event_time)\nORDER BY 1,2",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "written_rows"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "rows"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.user_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "User Cumulative Output Rows",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 66
+      },
+      "id": 33,
+      "panels": [],
+      "title": "Catalog Detail",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 67
+      },
+      "id": 35,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(accessed_catalog, 'internal') AS metric,\n  sum(query_count) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY accessed_catalog\nORDER BY value DESC\nLIMIT ${topn:raw}",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "accessed_catalog"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "count"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "query_count"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Catalog Cumulative Queries",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 67
+      },
+      "id": 34,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog_schema\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(query_count) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY catalog_schema\nORDER BY value DESC\nLIMIT ${topn:raw}",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "catalog_schema"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "query_count"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Queries",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 67
+      },
+      "id": 36,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog_schema\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(wall_time_ms) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY catalog_schema\nORDER BY value DESC\nLIMIT ${topn:raw}",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "wall_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "wall_time_ms"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Wall Time",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 12,
+        "y": 67
+      },
+      "id": 37,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog_schema\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(cpu_time_ms) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY catalog_schema\nORDER BY value DESC\nLIMIT ${topn:raw}",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cpu_time_ms"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative CPU Time",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decgbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 16,
+        "y": 67
+      },
+      "id": 77,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "CASE WHEN lower(accessed_schema) = 'information_schema' THEN catalog_schema ELSE coalesce(coalesce(substring(accessed_schema, '([^_]+)_'), accessed_schema), 'unknown') END",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(total_gigabytes) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 2\nORDER BY value DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          },
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Bytes Read",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "decgbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 20,
+        "y": 67
+      },
+      "id": 78,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "CASE WHEN lower(accessed_schema) = 'information_schema' THEN catalog_schema ELSE coalesce(coalesce(substring(accessed_schema, '([^_]+)_'), accessed_schema), 'unknown') END",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(output_gigabytes) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 2\nORDER BY value DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          },
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Bytes Written",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 0,
+        "y": 73
+      },
+      "id": 38,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog_schema\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  avg(average_memory) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY catalog_schema\nORDER BY value DESC\nLIMIT ${topn:raw}",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "cumulative_memory"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          },
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Memory",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 4,
+        "y": 73
+      },
+      "id": 79,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "editorMode": "code",
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "CASE WHEN lower(accessed_schema) = 'information_schema' THEN catalog_schema ELSE coalesce(coalesce(substring(accessed_schema, '([^_]+)_'), accessed_schema), 'unknown') END",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  max(peak_user_memory_bytes) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY 2\nORDER BY value DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          },
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Peak Query Memory",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "postgres",
+        "uid": "starburst-postgres"
+      },
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 4,
+        "x": 8,
+        "y": 73
+      },
+      "id": 39,
+      "interval": "15m",
+      "options": {
+        "displayMode": "gradient",
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.1.1",
+      "targets": [
+        {
+          "datasource": {
+            "type": "postgres",
+            "uid": "starburst-postgres"
+          },
+          "format": "time_series",
+          "group": [
+            {
+              "params": [
+                "$__interval",
+                "none"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "catalog_schema"
+              ],
+              "type": "column"
+            }
+          ],
+          "metricColumn": "coalesce(\"catalog_schema\", 'internal')",
+          "rawQuery": true,
+          "rawSql": "SELECT\n  '${__to:date}'::timestamptz as \"time\",\n  coalesce(catalog_schema, 'internal') AS metric,\n  sum(internal_network_bytes) AS \"value\"\nFROM metrics.accessed_metadata_complete_agg\nWHERE\n  $__timeFilter(event_time)\nGROUP BY catalog_schema\nORDER BY value DESC\nLIMIT ${topn:raw}\n\n\n",
+          "refId": "A",
+          "select": [
+            [
+              {
+                "params": [
+                  "internal_network_bytes"
+                ],
+                "type": "column"
+              },
+              {
+                "params": [
+                  "sum"
+                ],
+                "type": "aggregate"
+              },
+              {
+                "params": [
+                  "bytes"
+                ],
+                "type": "alias"
+              }
+            ]
+          ],
+          "table": "metrics.accessed_metadata_complete_agg",
+          "timeColumn": "event_time",
+          "timeColumnType": "timestamptz",
+          "where": [
+            {
+              "name": "$__timeFilter",
+              "params": [],
+              "type": "macro"
+            }
+          ]
+        }
+      ],
+      "title": "Schema Cumulative Query Network",
+      "type": "bargauge"
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "selected": false,
+          "text": "15",
+          "value": "15"
+        },
+        "datasource": {
+          "type": "postgres",
+          "uid": "starburst-postgres"
+        },
+        "definition": "SELECT  number  FROM    generate_series(0, 30, 5) number WHERE number != 0",
+        "description": "Show the top N users",
+        "hide": 0,
+        "includeAll": false,
+        "label": "TopN",
+        "multi": false,
+        "name": "topn",
+        "options": [],
+        "query": "SELECT  number  FROM    generate_series(0, 30, 5) number WHERE number != 0",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 0,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h",
+      "2h",
+      "1d"
+    ]
+  },
+  "timezone": "",
+  "title": "Starburst Insights - Overview Dashboard - V4",
+  "uid": "67053d144c",
+  "version": 1,
+  "weekStart": ""
+}

@@ -1,0 +1,56 @@
+datastores:
+  secoda:
+    authorized_domains: "annalect.com" # Replace with your email domains
+env:
+- name: IS_MANAGED
+  value: "true"
+nodeSelectorApi: {}
+serviceAccount:
+  annotations: {}
+  create: true
+  name: secoda
+  namespace: secoda
+services:
+  api:
+    image:
+      name: on-premise-api
+      registry: secoda
+    resources:
+      requests:
+        cpu: ${api_requests_cpu}
+        memory: ${api_requests_memory}
+      limits:
+        cpu: ${api_limits_cpu}
+        memory: ${api_limits_memory}
+    affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: ${secoda_affinity_key}
+            operator: In
+            values:
+            - ${secoda_affinity_value}
+  frontend:
+    image:
+      name: on-premise-frontend
+      registry: secoda
+    resources:
+      requests:
+        cpu: ${frontend_requests_cpu}
+        memory: ${frontend_requests_memory}
+      limits:
+        cpu: ${frontend_limits_cpu}
+        memory: ${frontend_limits_memory}
+    affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: ${secoda_affinity_key}
+            operator: In
+            values:
+            - ${secoda_affinity_value}
+
+service:
+  type: ClusterIP

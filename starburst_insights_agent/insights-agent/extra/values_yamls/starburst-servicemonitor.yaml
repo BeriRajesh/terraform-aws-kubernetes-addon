@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: starburst-monitor
+  labels:
+    release: prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      app: starburst-enterprise
+  namespaceSelector:
+    matchNames:
+      - <starburst_namespace>
+  endpoints:
+  - port: metrics
+    interval: 10s
+  targetLabels:
+    - role
+  podTargetLabels:
+    - role
+    - app

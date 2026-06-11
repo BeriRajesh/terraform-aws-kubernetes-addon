@@ -1,0 +1,10 @@
+{
+  "uid": "f9897aa7-610f-4550-9b08-7795a3d2206a",
+  "name": "Starburst Admin",
+  "type": "email",
+   "settings": {
+    "addresses": "first.last@company.com",
+    "singleEmail": false
+  },
+ "disableResolveMessage": false
+}

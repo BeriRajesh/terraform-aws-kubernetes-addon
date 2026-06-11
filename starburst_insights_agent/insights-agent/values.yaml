@@ -1,0 +1,66 @@
+# Helm Chart for insights_agent
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+insights_agent:
+  # The Postgres password can be set as an environment variable secret with the key INSIGHTS_AGENT_PG_PASSWORD:
+  # e.g.
+  # $ kubectl create secret generic pgpass --from-literal=postgres-password=<password>
+  # envFrom:
+  #   - secretRef:
+  #       name: pgpass 
+  metrics:
+    interval: null # this must be specified
+    aging: # aging allows lowering the resolution of data after a given age, saving space in the database.
+      enabled: false
+      age_after: "6months"
+      age_interval: "24h"
+    retention: # retention determines how long we keep data before purging it from the database
+      enabled: false
+      purge_after: "2y"
+    back_fill: # back-filling data means we fill in metrics from the source data in insights when its missing
+      enabled: false
+      back_fill_ago: "1y"
+    gaps_fill: # gap filling is finding gaps in metrics caused by downtime or restarts and filling them with data
+      enabled: false
+      gap_fill_ago: "30d"
+  postgres:
+    driver: "postgresql"
+    host: null
+    port: 5432
+    database: null
+    user: null
+    password: null
+    # Postgres password must be in a secret named postgres-password with the key postgres-password
+    # e.g.
+    # $ kubectl create secret generic postgres-password --from-literal=postgres-password=<password> 
+    usePasswordSecret: false
+  schemas:
+    create_schema: true
+    insights_schema: "public"
+    metrics_schema: "metrics"
+image:
+  # repository: "observability/insights_agent"
+  repository: "public.ecr.aws/n4p2m9d6/insights-agent"
+  tag: "1.0.1"
+  pullPolicy: IfNotPresent
+imagePullSecrets: [] # if you need to pull the image from a private repository
+nameOverride: "" # uses the chart name defined in Chart.yaml by default
+fullnameOverride: ""
+securityContext:
+  readOnlyRootFilesystem: true # prevent application from writing to disk
+  runAsNonRoot: true # we do not need to run as root
+  runAsUser: 1000 # users start at 1000 - this is the "insightsagent" user defined in the docker image
+  runAsGroup: 1000
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 250m
+    memory: 128Mi
+nodeSelector: {}
+tolerations: []
+affinity: {}
+secretMounts: []
+additionalVolumes: []

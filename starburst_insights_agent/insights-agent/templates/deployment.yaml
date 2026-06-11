@@ -1,0 +1,94 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: 'insights-agent'
+  labels:
+    app: 'insights-agent'
+spec:
+  selector:
+    matchLabels:
+      app: 'insights-agent'
+  template:
+    metadata:
+      labels:
+        app: 'insights-agent'
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}
+          env:
+            # =========== metrics settings =============
+            - name: INSIGHTS_AGENT_METRICS_YAML
+              value: {{ .Values.insights_agent.metrics | toYaml | quote }}
+            # metrics.interval
+            - name: INSIGHTS_AGENT_SCHEDULE_INTERVAL
+              value: {{ .Values.insights_agent.metrics.interval | quote }}
+            # metrics.aging
+            - name: INSIGHTS_AGENT_AGING_ENABLED
+              value: {{ .Values.insights_agent.metrics.aging.enabled | quote }}
+            - name: INSIGHTS_AGENT_AGING_AFTER
+              value: {{ .Values.insights_agent.metrics.aging.age_after | quote }}
+            - name: INSIGHTS_AGENT_AGING_INTERVAL
+              value: {{ .Values.insights_agent.metrics.aging.age_interval | quote }}
+            # metrics.retention
+            - name: INSIGHTS_AGENT_RETENTION_ENABLED
+              value: {{ .Values.insights_agent.metrics.retention.enabled | quote }}
+            - name: INSIGHTS_AGENT_RETENTION_PURGE_AFTER
+              value: {{ .Values.insights_agent.metrics.retention.purge_after | quote }}
+            # metrics.back_fill
+            - name: INSIGHTS_AGENT_BACK_FILL_ENABLED
+              value: {{ .Values.insights_agent.metrics.back_fill.enabled | quote }}
+            - name: INSIGHTS_AGENT_BACK_FILL_AGO
+              value: {{ .Values.insights_agent.metrics.back_fill.back_fill_ago | quote }}
+            # metrics.gaps_fill
+            - name: INSIGHTS_AGENT_GAPS_FILL_ENABLED
+              value: {{ .Values.insights_agent.metrics.gaps_fill.enabled | quote }}
+            - name: INSIGHTS_AGENT_GAPS_FILL_AGO
+              value: {{ .Values.insights_agent.metrics.gaps_fill.purge_after | quote }}
+            # postgres
+            - name: INSIGHTS_AGENT_PG_HOST
+              value: {{ .Values.insights_agent.postgres.host | quote }}
+            - name: INSIGHTS_AGENT_PG_PORT
+              value: {{ .Values.insights_agent.postgres.port | quote }}
+            - name: INSIGHTS_AGENT_PG_DATABASE
+              value: {{ .Values.insights_agent.postgres.database | quote }}
+            - name: INSIGHTS_AGENT_PG_USER
+              value: {{ .Values.insights_agent.postgres.user | quote }}
+            {{ if .Values.insights_agent.postgres.usePasswordSecret }}
+            - name: INSIGHTS_AGENT_PG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-password
+                  key: postgres-password
+            {{ else }}
+            - name: INSIGHTS_AGENT_PG_PASSWORD
+              value: {{ .Values.insights_agent.postgres.password | quote }}
+            {{ end }}
+            - name: INSIGHTS_AGENT_PG_AGENT_SCHEMA
+              value: {{ .Values.insights_agent.schemas.metrics_schema | quote }}    
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: []
+          livenessProbe: null
+          readinessProbe: null
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

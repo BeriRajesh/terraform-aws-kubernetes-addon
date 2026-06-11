@@ -1,0 +1,17 @@
+# Required fields checks
+# This portion of the template will force a `helm install` to fail if there are missing required values.
+
+# Evaluate individual values for being present
+{{ $_ := required "`insights_agent` (top-level-key) is required" .Values.insights_agent}}
+{{ $_ := required "`insights_agent.metrics` is required structure" .Values.insights_agent.metrics}}
+
+{{ $_ := required "`insights_agent.metrics.interval` is required string" .Values.insights_agent.metrics.interval}}
+
+{{ $_ := required "`insights_agent.postgres` is required structure" .Values.insights_agent.postgres}}
+{{ $_ := required "`insights_agent.postgres.host` is required value" .Values.insights_agent.postgres.host}}
+{{ $_ := required "`insights_agent.postgres.database` is required string" .Values.insights_agent.postgres.database }}
+{{ $_ := required "`insights_agent.postgres.user` is required string" .Values.insights_agent.postgres.user }}
+
+{{ if .Values.insights_agent.postgres.url }}
+  {{ fail "`insights_agent.postgres.url` is not supported in this version" }}
+{{ end }}
